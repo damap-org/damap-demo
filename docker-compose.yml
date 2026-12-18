@@ -14,8 +14,6 @@ services:
       - keycloak
     environment:
       NGINX_HOSTNAME: ${NGINX_HOSTNAME:-localhost}
-      HTTP_AUTH_USER: ${HTTP_AUTH_USER:-admin}
-      HTTP_AUTH_PASSWORD: ${HTTP_AUTH_PASSWORD:-admin}
       # Fallback paths for test SSL certificate and key
       # When deploying to a live domain, use the Let's Encrypt volume path. See `example.env`.
       SSL_CERTIFICATE_PATH: ${SSL_CERTIFICATE_PATH:-/etc/nginx/ssl/test.crt}
@@ -23,8 +21,9 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      - "127.0.0.1:8081:8081"
     volumes:
-      - monitoring-report:/srv/report
+      - monitoring-report:/srv/report:ro
       # Share Nginx logs with host for GoAccess analysis
       - ./docker/nginx/logs:/var/log/nginx
       - ./docker/nginx/docker-entrypoint.sh:/docker-entrypoint.sh
@@ -246,8 +245,6 @@ services:
       - monitoring-data:/srv/data
       - monitoring-report:/srv/report
       - ./docker/nginx/logs:/srv/logs
-    ports:
-      - "7890:7890"
 
 volumes:
   db-data:

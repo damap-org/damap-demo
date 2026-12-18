@@ -9,6 +9,8 @@ grep -v -f /etc/goaccess/exclude_routes.txt | \
 goaccess - \
     -o /srv/report/report.html \
     --real-time-html \
+    --ws-url=ws://127.0.0.1:8081/ws \
+    --origin=http://127.0.0.1:8081 \
     --log-format=COMBINED \
     --time-format='%H:%M:%S'\
     --date-format='%d/%b/%Y' \

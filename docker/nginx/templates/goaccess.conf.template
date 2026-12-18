@@ -1,0 +1,30 @@
+# Compose publishes this listener on the host's loopback interface.
+server {
+    listen 8081;
+    server_name 127.0.0.1;
+    access_log off;
+
+    if ($host != 127.0.0.1) {
+        return 404;
+    }
+
+    location = / {
+        root /srv/report;
+        try_files /report.html =404;
+    }
+
+    location = /ws {
+        # Resolve at request time so Nginx can start before GoAccess.
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        set $goaccess_upstream goaccess:7890;
+        proxy_pass http://$goaccess_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 1h;
+    }
+
+    location / {
+        return 404;
+    }
+}
